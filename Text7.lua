@@ -26,7 +26,7 @@ screenGui.Parent = PlayerGui
 
 -- Crear Frame movible compacto
 local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 250, 0, 300) -- menos largo
+frame.Size = UDim2.new(0, 250, 0, 300)
 frame.Position = UDim2.new(0.5, -125, 0.3, 0)
 frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
 frame.Active = true
@@ -57,9 +57,9 @@ minimizeBtn.Parent = frame
 
 -- Crear ScrollFrame para contener todos los botones y TextBoxes
 local scrollFrame = Instance.new("ScrollingFrame")
-scrollFrame.Size = UDim2.new(1, 0, 1, -30) -- debajo del título
+scrollFrame.Size = UDim2.new(1, 0, 1, -30)
 scrollFrame.Position = UDim2.new(0, 0, 0, 30)
-scrollFrame.CanvasSize = UDim2.new(0,0,0,600) -- tamaño virtual para scroll
+scrollFrame.CanvasSize = UDim2.new(0,0,0,600)
 scrollFrame.ScrollBarThickness = 8
 scrollFrame.BackgroundTransparency = 1
 scrollFrame.Parent = frame
@@ -124,33 +124,25 @@ local flyButton = createButton("FlyButton", "Fly: OFF", Color3.fromRGB(100,50,15
 
 -- TextBox de Fly (debajo del botón Fly)
 local flySpeedBox = createTextBox("FlySpeedBox", "Velocidad Fly")
-flySpeedBox.LayoutOrder = flyButton.LayoutOrder + 1 -- asegurar que aparezca justo después del botón fly
+flySpeedBox.LayoutOrder = flyButton.LayoutOrder + 1
 
 -- Funciones de humanoide y stats
 local function setupHumanoid(humanoid)
     humanoid.UseJumpPower = true
 end
 
+local humanoid
+local hrp
+local cam = workspace.CurrentCamera
+
 local function getHumanoid()
     local char = player.Character or player.CharacterAdded:Wait()
-    local humanoid = char:WaitForChild("Humanoid")
+    humanoid = char:WaitForChild("Humanoid")
+    hrp = humanoid.Parent:WaitForChild("HumanoidRootPart")
     setupHumanoid(humanoid)
-    return humanoid
 end
 
-local humanoid = getHumanoid()
-local hrp = humanoid.Parent:WaitForChild("HumanoidRootPart")
-local cam = workspace.CurrentCamera
-local defaultWalkSpeed = humanoid.WalkSpeed
-local defaultJumpPower = humanoid.JumpPower
-local defaultGravity = workspace.Gravity
-
-player.CharacterAdded:Connect(function()
-    humanoid = getHumanoid()
-    hrp = humanoid.Parent:WaitForChild("HumanoidRootPart")
-    defaultWalkSpeed = humanoid.WalkSpeed
-    defaultJumpPower = humanoid.JumpPower
-end)
+getHumanoid()
 
 -- Aplicar valores desde TextBoxes
 local function applyValues()
@@ -169,13 +161,8 @@ jumpBox:GetPropertyChangedSignal("Text"):Connect(applyValues)
 gravityBox:GetPropertyChangedSignal("Text"):Connect(applyValues)
 flySpeedBox:GetPropertyChangedSignal("Text"):Connect(applyValues)
 
--- Reset Stats (NO toca TextBox de Fly)
+-- Reset Stats (solo borra TextBoxes)
 resetButton.MouseButton1Click:Connect(function()
-    humanoid.WalkSpeed = defaultWalkSpeed
-    humanoid.UseJumpPower = true
-    humanoid.JumpPower = defaultJumpPower
-    workspace.Gravity = defaultGravity
-
     speedBox.Text = ""
     jumpBox.Text = ""
     gravityBox.Text = ""
@@ -249,4 +236,12 @@ end
 flyButton.MouseButton1Click:Connect(function()
     if flyEnabled then stopFly() else startFly() end
     flyButton.Text = flyEnabled and "Fly: ON" or "Fly: OFF"
+end)
+
+-- Aplicar valores automáticamente cuando reaparece
+player.CharacterAdded:Connect(function(char)
+    humanoid = char:WaitForChild("Humanoid")
+    hrp = humanoid.Parent:WaitForChild("HumanoidRootPart")
+    setupHumanoid(humanoid)
+    applyValues() -- aplica los valores que pusiste en TextBoxes aunque mueras
 end)
