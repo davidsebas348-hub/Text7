@@ -17,6 +17,7 @@ local noclipOn = false
 local noclipConn
 local flyEnabled = false
 local flySpeed = 50 -- velocidad inicial del fly
+local forceSpeed = 20 -- velocidad fija forzada
 
 -- Crear ScreenGui
 local screenGui = Instance.new("ScreenGui")
@@ -144,17 +145,30 @@ end
 
 getHumanoid()
 
--- Aplicar valores desde TextBoxes
+-- Aplicar valores desde TextBoxes + Force Speed
 local function applyValues()
-    local speed = tonumber(speedBox.Text)
+    local speed = tonumber(speedBox.Text) or forceSpeed -- si no escribes nada, default forceSpeed
     local jump = tonumber(jumpBox.Text)
     local gravity = tonumber(gravityBox.Text)
     local flyVal = tonumber(flySpeedBox.Text)
-    if speed then humanoid.WalkSpeed = speed end
+
     if jump then humanoid.JumpPower = jump end
     if gravity then workspace.Gravity = gravity end
     if flyVal then flySpeed = flyVal end
+
+    -- Aplicar force speed una vez
+    humanoid.WalkSpeed = speed
 end
+
+-- Mantener fuerza de velocidad constante
+RunService.Heartbeat:Connect(function()
+    if humanoid and humanoid.Parent then
+        local speed = tonumber(speedBox.Text) or forceSpeed
+        if humanoid.WalkSpeed ~= speed then
+            humanoid.WalkSpeed = speed
+        end
+    end
+end)
 
 speedBox:GetPropertyChangedSignal("Text"):Connect(applyValues)
 jumpBox:GetPropertyChangedSignal("Text"):Connect(applyValues)
@@ -244,4 +258,4 @@ player.CharacterAdded:Connect(function(char)
     hrp = humanoid.Parent:WaitForChild("HumanoidRootPart")
     setupHumanoid(humanoid)
     applyValues() -- aplica los valores que pusiste en TextBoxes aunque mueras
-end)
+end)    
