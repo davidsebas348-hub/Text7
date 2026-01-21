@@ -56,7 +56,7 @@ minimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 minimizeBtn.TextScaled = true
 minimizeBtn.Parent = frame
 
--- Crear ScrollFrame para contener todos los botones y TextBoxes
+-- ScrollFrame para botones y TextBoxes
 local scrollFrame = Instance.new("ScrollingFrame")
 scrollFrame.Size = UDim2.new(1, 0, 1, -30)
 scrollFrame.Position = UDim2.new(0, 0, 0, 30)
@@ -99,7 +99,7 @@ local function createTextBox(name, placeholder)
     return textBox
 end
 
--- Crear TextBoxes para stats normales
+-- Crear TextBoxes para stats
 local speedBox = createTextBox("SpeedBox", "Velocidad")
 local jumpBox = createTextBox("JumpBox", "JumpPower")
 local gravityBox = createTextBox("GravityBox", "Gravedad")
@@ -145,9 +145,14 @@ end
 
 getHumanoid()
 
+-- Guardar stats originales del juego
+local originalWalkSpeed = humanoid.WalkSpeed
+local originalJumpPower = humanoid.JumpPower
+local originalGravity = workspace.Gravity
+
 -- Aplicar valores desde TextBoxes + Force Speed
 local function applyValues()
-    local speed = tonumber(speedBox.Text) or forceSpeed -- si no escribes nada, default forceSpeed
+    local speed = tonumber(speedBox.Text) or forceSpeed
     local jump = tonumber(jumpBox.Text)
     local gravity = tonumber(gravityBox.Text)
     local flyVal = tonumber(flySpeedBox.Text)
@@ -156,7 +161,6 @@ local function applyValues()
     if gravity then workspace.Gravity = gravity end
     if flyVal then flySpeed = flyVal end
 
-    -- Aplicar force speed una vez
     humanoid.WalkSpeed = speed
 end
 
@@ -175,11 +179,17 @@ jumpBox:GetPropertyChangedSignal("Text"):Connect(applyValues)
 gravityBox:GetPropertyChangedSignal("Text"):Connect(applyValues)
 flySpeedBox:GetPropertyChangedSignal("Text"):Connect(applyValues)
 
--- Reset Stats (solo borra TextBoxes)
+-- Reset Stats (ahora vuelve a los valores originales del juego)
 resetButton.MouseButton1Click:Connect(function()
     speedBox.Text = ""
     jumpBox.Text = ""
     gravityBox.Text = ""
+    
+    if humanoid then
+        humanoid.WalkSpeed = originalWalkSpeed
+        humanoid.JumpPower = originalJumpPower
+    end
+    workspace.Gravity = originalGravity
 end)
 
 -- Infinite Jump
@@ -257,5 +267,5 @@ player.CharacterAdded:Connect(function(char)
     humanoid = char:WaitForChild("Humanoid")
     hrp = humanoid.Parent:WaitForChild("HumanoidRootPart")
     setupHumanoid(humanoid)
-    applyValues() -- aplica los valores que pusiste en TextBoxes aunque mueras
-end)    
+    applyValues()
+end)
